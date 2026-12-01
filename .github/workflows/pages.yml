@@ -2,7 +2,6 @@ name: Publish HYGH to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: [hygh-app.zip]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
@@ -24,7 +23,7 @@ jobs:
         run: |
           unzip -q hygh-app.zip -d app
           cd app
-          bun install --frozen-lockfile
+          bun install --no-frozen-lockfile
           BASE="/${GITHUB_REPOSITORY#*/}/"
           sed -i "s|'/assets/aistudio/|'${BASE}assets/aistudio/|g" src/data/seedData.ts
           bun run build --base="$BASE"
