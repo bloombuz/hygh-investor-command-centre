@@ -1,0 +1,43 @@
+name: Publish HYGH to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: [hygh-app.zip]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - name: Build the app for this repository
+        run: |
+          unzip -q hygh-app.zip -d app
+          cd app
+          bun install --frozen-lockfile
+          BASE="/${GITHUB_REPOSITORY#*/}/"
+          sed -i "s|'/assets/aistudio/|'${BASE}assets/aistudio/|g" src/data/seedData.ts
+          bun run build --base="$BASE"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: site
+        uses: actions/deploy-pages@v4
